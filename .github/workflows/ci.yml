@@ -1,0 +1,39 @@
+# Copyright 2026 The cuju Authors
+# SPDX-License-Identifier: Apache-2.0
+
+name: ci
+
+on:
+    push:
+    pull_request:
+    schedule:
+        - cron: '17 4 * * 1'
+
+permissions:
+    contents: read
+
+jobs:
+    lint:
+        uses: cuju-football/.github/.github/workflows/ruff.yml@main
+
+    test:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 90
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: '3.12'
+            - name: Install CPU PyTorch
+              run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+            # Until cuju-engine 0.4.0 is on PyPI the engine builds from its branch.
+            - name: Install the engine from its branch
+              run: pip install 'cuju-engine @ git+https://github.com/cuju-football/engine@dev/0.4.0'
+            - name: Install the package
+              run: pip install --no-deps '.[test]'
+            - name: Check the installed family
+              run: |
+                  cuju help recording
+                  python -m pip check
+            - name: Test the package
+              run: python -m pytest -v
