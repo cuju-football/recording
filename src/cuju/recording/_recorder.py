@@ -1,8 +1,6 @@
 # Copyright 2026 The cuju Authors
 # SPDX-License-Identifier: Apache-2.0
 
-from __future__ import annotations
-
 import weakref
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
@@ -103,7 +101,7 @@ class Recorder:
             for track in self._tracks:
                 track.active = False
 
-    def __enter__(self) -> Recorder:
+    def __enter__(self) -> 'Recorder':
         return self
 
     def __exit__(self, *exception: object) -> None:
@@ -334,6 +332,6 @@ def record(
     steps: bool = True,
     provenance: Mapping[str, Any] | None = None,
     teams: Sequence[str] | None = None,
-) -> Recorder:
+) -> 'Recorder':
     """Watches a batch and calls the function with each finished episode of the environments."""
     return Recorder(batch, environments, on_episode, steps, provenance, teams)

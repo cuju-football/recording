@@ -1,8 +1,6 @@
 # Copyright 2026 The cuju Authors
 # SPDX-License-Identifier: Apache-2.0
 
-from __future__ import annotations
-
 import json
 from typing import Any
 
@@ -50,7 +48,7 @@ def _raw(views: list[list[dict[str, Any]]]) -> dict[str, np.ndarray]:
     return raw
 
 
-def from_kaggle(source: Any) -> Recording:
+def from_kaggle(source: Any) -> 'Recording':
     """Converts a Kaggle episode of the GRF competition, which holds no engine state."""
     try:
         document = json.loads(_files.read_bytes(source))
@@ -66,7 +64,7 @@ def from_kaggle(source: Any) -> Recording:
         ) from error
 
 
-def _convert(document: dict[str, Any]) -> Recording:
+def _convert(document: dict[str, Any]) -> 'Recording':
     steps = document['steps']
     if not isinstance(steps, list) or len(steps) < 2 or not all(steps):
         raise RecordingError('expected a Kaggle episode with at least two steps of agents')

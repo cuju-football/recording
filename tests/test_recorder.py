@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Checks recording from a batch."""
 
-from __future__ import annotations
-
 import numpy as np
 import pytest
 import torch

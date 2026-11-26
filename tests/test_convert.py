@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Checks the converters of GRF dumps and Kaggle episodes, and the reader of dumps."""
 
-from __future__ import annotations
-
 import json
 import pickle
 

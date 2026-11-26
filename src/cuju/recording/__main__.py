@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The command line of the recording package, run as cuju recording."""
 
-from __future__ import annotations
-
 import argparse
 import sys
 from pathlib import Path

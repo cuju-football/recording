@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Checks the command line against the family contract."""
 
-from __future__ import annotations
-
 import io
 import json
 import re

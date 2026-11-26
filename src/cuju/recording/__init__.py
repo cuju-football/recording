@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Records, reads, replays and converts matches of Cuju football."""
 
-from __future__ import annotations
-
 from importlib import import_module
 from typing import Any
 

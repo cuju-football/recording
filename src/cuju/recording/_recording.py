@@ -1,8 +1,6 @@
 # Copyright 2026 The cuju Authors
 # SPDX-License-Identifier: Apache-2.0
 
-from __future__ import annotations
-
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -206,13 +204,13 @@ class Recording:
 
         return _replay.replay(self, representation, device, scenario)
 
-    def with_steps(self, device: str = 'cpu', scenario: Any = None) -> Recording:
+    def with_steps(self, device: str = 'cpu', scenario: Any = None) -> 'Recording':
         """Returns a copy whose step fields come from a replay of the state and actions."""
         from . import _replay
 
         return _replay.with_steps(self, device, scenario)
 
-    def _copy(self, **changes: Any) -> Recording:
+    def _copy(self, **changes: Any) -> 'Recording':
         values: dict[str, Any] = {
             'scenario': self.scenario,
             'left_agents': self.left_agents,
@@ -278,6 +276,6 @@ def load(source: Any) -> tuple[Recording, list[str]]:
     return match, unknown
 
 
-def read(source: Any) -> Recording:
+def read(source: Any) -> 'Recording':
     """Reads a recording from a path, an open binary file or bytes."""
     return load(source)[0]

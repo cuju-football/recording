@@ -1,8 +1,6 @@
 # Copyright 2026 The cuju Authors
 # SPDX-License-Identifier: Apache-2.0
 
-from __future__ import annotations
-
 from typing import Any
 
 import numpy as np
@@ -27,7 +25,7 @@ def _differs(replayed: np.ndarray, stored: np.ndarray) -> bool:
     )
 
 
-def _verify(match: Recording, row: dict[str, np.ndarray], index: int) -> None:
+def _verify(match: 'Recording', row: dict[str, np.ndarray], index: int) -> None:
     for name, stored in match.step.items():
         if name in row and _differs(row[name], stored[index]):
             raise RecordingError(
@@ -43,7 +41,7 @@ def _snapshot(observation: Any) -> Any:
 
 
 def _play(
-    match: Recording, representation: str, device: Any, scenario: Any, check: bool
+    match: 'Recording', representation: str, device: Any, scenario: Any, check: bool
 ) -> tuple[Any, dict[str, np.ndarray]]:
     import torch
 
@@ -113,9 +111,9 @@ def _play(
     return stacked, {name: np.stack([row[name] for row in rows]) for name in rows[0]}
 
 
-def replay(match: Recording, representation: str, device: Any, scenario: Any) -> Any:
+def replay(match: 'Recording', representation: str, device: Any, scenario: Any) -> Any:
     return _play(match, representation, device, scenario, True)[0]
 
 
-def with_steps(match: Recording, device: Any, scenario: Any) -> Recording:
+def with_steps(match: 'Recording', device: Any, scenario: Any) -> 'Recording':
     return match._copy(step=_play(match, 'raw', device, scenario, False)[1])

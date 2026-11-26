@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Checks replay and the step fields that it fills."""
 
-from __future__ import annotations
-
 import numpy as np
 import pytest
 

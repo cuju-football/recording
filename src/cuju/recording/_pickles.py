@@ -7,8 +7,6 @@
 # the read before a call happens. It also counts the values that a file makes and the depth of
 # their nesting, since a pickle may refer to one value many times.
 
-from __future__ import annotations
-
 import io
 import math
 import pickle

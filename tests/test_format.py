@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Checks the file, its layout and the Recording that builds it."""
 
-from __future__ import annotations
-
 import io
 import json
 import pathlib

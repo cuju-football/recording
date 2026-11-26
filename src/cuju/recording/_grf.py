@@ -1,8 +1,6 @@
 # Copyright 2026 The cuju Authors
 # SPDX-License-Identifier: Apache-2.0
 
-from __future__ import annotations
-
 import os
 from collections.abc import Mapping
 from typing import Any
@@ -153,7 +151,7 @@ def _difference(
     return None
 
 
-def from_grf_dump(source: Any, device: Any = 'cpu') -> Recording:
+def from_grf_dump(source: Any, device: Any = 'cpu') -> 'Recording':
     """Converts a GRF dump by playing it again in the engine, and refuses one that differs."""
     name = os.path.basename(os.fspath(source)) if isinstance(source, (str, os.PathLike)) else None
     try:
@@ -169,7 +167,7 @@ def from_grf_dump(source: Any, device: Any = 'cpu') -> Recording:
     return match
 
 
-def _convert(entries: list[dict[str, Any]], device: Any) -> Recording:
+def _convert(entries: list[dict[str, Any]], device: Any) -> 'Recording':
     import torch
 
     from cuju import _state
