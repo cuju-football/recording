@@ -1,0 +1,105 @@
+# Copyright 2026 The cuju Authors
+# SPDX-License-Identifier: Apache-2.0
+
+name: release
+
+on:
+    push:
+        tags: ['v*']
+    workflow_dispatch:
+        inputs:
+            publish:
+                description: Publish the sdist and the wheel to PyPI
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: '3.12'
+            - name: Build and check the distributions
+              run: |
+                  echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+                  python -m pip install build twine
+                  python -m build --outdir dist
+                  python -m twine check --strict dist/*
+                  python -c "import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); bad = [n for n in names if not n.startswith(('cuju/recording/', 'cuju_recording-'))]; sys.exit(f'unexpected files {bad}' if bad or 'cuju/__init__.py' in names else 0)" dist/*.whl
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: dist
+                  path: dist/*
+
+    test:
+        name: test ${{ matrix.os }}
+        needs: build
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ubuntu-24.04, windows-2025, macos-15]
+        defaults:
+            run:
+                shell: bash
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: '3.12'
+            - uses: actions/download-artifact@v8
+              with:
+                  name: dist
+                  path: dist
+            - name: Install the wheel beside cuju-engine from PyPI
+              run: |
+                  if [ "$RUNNER_OS" = macOS ]; then pip install torch
+                  else pip install torch --index-url https://download.pytorch.org/whl/cpu; fi
+                  wheel=(dist/cuju_recording-*.whl)
+                  pip install --index-url https://pypi.org/simple 'cuju-engine>=0.4.0,<0.5' "${wheel[0]}" pytest
+                  python -m pip check
+            - name: The command and the tests
+              working-directory: ${{ runner.temp }}
+              run: |
+                  python -I -m cuju help recording
+                  python -m pytest -ra -p no:cacheprovider "$GITHUB_WORKSPACE/tests"
+
+    sbom:
+        needs: build
+        uses: cuju-football/.github/.github/workflows/sbom.yml@main
+        with:
+            source-name: cuju-recording
+
+    publish:
+        needs: [build, test, sbom]
+        if: >-
+            github.event_name == 'workflow_dispatch' && inputs.publish
+            && startsWith(github.ref, 'refs/tags/v')
+        runs-on: ubuntu-24.04
+        environment: pypi
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Check that the tag names the version of the package
+              run: |
+                  version=$(sed -n "s/^__version__ = '\(.*\)'$/\1/p" src/cuju/recording/_version.py)
+                  echo "tag $GITHUB_REF_NAME, version $version"
+                  test -n "$version" && test "$GITHUB_REF_NAME" = "v$version"
+            - uses: actions/download-artifact@v8
+              with:
+                  name: dist
+                  path: dist
+            - uses: pypa/gh-action-pypi-publish@release/v1

@@ -30,7 +30,7 @@ jobs:
             - name: Install the engine from its branch
               run: pip install 'cuju-engine @ git+https://github.com/cuju-football/engine@dev/0.4.0'
             - name: Install the package
-              run: pip install --no-deps '.[test]'
+              run: pip install --no-deps . && pip install pytest
             - name: Check the installed family
               run: |
                   cuju help recording
